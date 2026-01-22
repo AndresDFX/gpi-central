@@ -1,0 +1,11 @@
+backend/venv
+node_modules
+.git
+.vscode
+*.log
+.env
+doc/
+plan/
+style guide/
+*.md
+!README.md

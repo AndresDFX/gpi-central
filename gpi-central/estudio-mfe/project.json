@@ -1,0 +1,32 @@
+{
+  "name": "estudio-mfe",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "estudio-mfe/src",
+  "projectType": "application",
+  "tags": [],
+  "targets": {
+    "dev": {
+      "executor": "@nx/vite:dev-server",
+      "options": {
+        "buildTarget": "estudio-mfe:build"
+      }
+    },
+    "build": {
+      "executor": "@nx/vite:build",
+      "options": {
+        "outputPath": "dist/estudio-mfe"
+      },
+      "configurations": {
+        "production": {
+          "mode": "production"
+        }
+      }
+    },
+    "preview": {
+      "executor": "@nx/vite:preview-server",
+      "options": {
+        "buildTarget": "estudio-mfe:build"
+      }
+    }
+  }
+}

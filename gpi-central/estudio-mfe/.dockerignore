@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.nyc_output/
+coverage/
+*.log
+.env
+.git
+.vscode
+.DS_Store

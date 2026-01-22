@@ -1,0 +1,393 @@
+Propuesta técnica \- Tablero de métricas operativas para Millan & Asociados 
+
+1\. RESUMEN 
+
+1.1 Contexto 
+
+Millán & Asociados requiere optimizar sus procesos operativos de colocación, e inventarios de inmuebles, actualmente dispersos en múltiples sistemas (Negozia, Nuwwe, Elyssa App) y procesos manuales que generan: 
+
+● 30% de negociaciones caídas por falta de trazabilidad 
+
+● Pérdida de control en tiempos de ejecución 
+
+● Datos fragmentados e inconsistentes 
+
+● Imposibilidad de identificar cuellos de botella 
+
+1.2 Solución Propuesta 
+
+Desarrollo de un Tablero de procesos y métricas para Millán & Asociados con el cual: 
+
+1\. El equipo comercial puede iniciar el proceso de solicitud de información documental y pago del estudio para inquilinos aspirantes al alquiler de un predio y tener la trazabilidad de todo el ciclo de arriendo de la propiedad. 
+
+Este servicio será liderado por un agente de IA que se encargue de contactar al inquilino aspirante vía WhatsApp y los apoye durante todo el proceso de envío de documentación y pago del estudio guardando datos y actividades valiosos para las métricas que se quieren medir así como orquestar todos los procesos contractuales con el propietario e inquilino. 
+
+2\. Sincronice información bidireccional entre Negozia, Nuwwe y Elyssa App 3\. Genere dashboards analíticos en tiempo real  
+4\. Implemente Value Stream Mapping (VSM) interactivo 
+
+2\. ARQUITECTURA DEL SISTEMA 
+
+2.1 Componentes Principales 
+
+![][image1]2.2 Stack Tecnológico Recomendado 
+
+Frontend: 
+
+● React 
+
+● Chart.js para visualizaciones 
+
+● React Query para manejo de estado 
+
+Backend: 
+
+● Python 
+
+● Sistema de colas (Bull/Redis) para sincronización 
+
+● WebSockets para actualizaciones en tiempo real 
+
+Base de Datos:  
+● PostgreSQL (principal) 
+
+● Redis (caché y colas) 
+
+Infraestructura: 
+
+● Azure para hosting 
+
+● Integración con Meta (WhatsApp) 
+
+● Docker para containerización 
+
+● CI/CD con GitHub Actions 
+
+● Claude Sonnet 4.5 (Infraestructura del agente de IA) 
+
+3\. MÓDULOS DEL SISTEMA 
+
+3.1 MÓDULO: Gestión de estudio y alistamiento 
+
+La vista de este módulo se compone de una estructura kanban donde se podrán ver las tarjetas de cada caso con los diferentes estados de: 
+
+**1\. Iniciar nuevo proceso** 
+
+Cuando el usuario elija la opción de “Iniciar nuevo proceso”, se desplegará un formulario web donde el asociado comercial de Millán y Asociados deberá de hacer dos procesos: 
+
+**A. Estructuración de hoja de negociación** 
+
+● El asociado deberá de ingresar toda la información relevante de la hoja de negociación antes de ingresar la información 
+
+del cliente aspirante. 
+
+● El asociado deberá de seleccionar si el inmueble es Vencido o Nuevo ingreso. Si es Vencido se entiende que se cuenta con 
+
+todos los documentos de la propiedad en archivo, si es un 
+
+Nuevo ingreso el sistema procederá a solicitar la información del inmueble al propietario vía WhatsApp junto con el flujo 
+
+propuesto en el punto B. del documento.  
+Nota: La hoja de negociación se debe de poder exportar en formato PDF en cualquier momento desde la tarjeta del caso. 
+
+**B. ingresar la información del inquilino aspirante:** 
+
+Una vez se complete la información de la hoja de negociación, el asociado podrá ingresar la información del cliente para avanzar con el estudio de arrendamiento. 
+
+Información del cliente 
+
+○ Nombre 
+
+○ Apellido 
+
+○ Celular 
+
+○ Correo electrónico 
+
+○ Seleccionar la propiedad objeto del estudio (menu 
+
+desplegable) 
+
+○ Canon de arrendamiento acordado con el cliente 
+
+Botón de “Iniciar proceso de estudio” 
+
+El objetivo del agente de IA en este proceso es que se encargue de contactar directamente al inquilino aspirante y los apoye de manera constante y eficaz para que el proceso de envío de documentos sea rápido y sin demoras. 
+
+También en este punto el agente de IA contactará al propietario del inmueble para: 
+
+1\. Confirmar que se acaba de empezar un proceso de 
+
+estudio de arrendamiento y que se le mantendrá 
+
+informado sobre los avances. 
+
+2\. Confirmar que el proceso de alquiler está sujeto a 
+
+aprobación de la aseguradora.  
+3\. Si es un Nuevo ingreso, posterior a estos puntos, el 
+
+sistema le solicitará al propietario que envíe: 
+
+● Certificado de tradición actualizado 
+
+● Cédula del propietario del inmueble 
+
+● Recibo de servicios públicos 
+
+● Certificación bancaria 
+
+Nota: Esta información se guardará temporalmente en 
+
+la tarjeta y de aprobarse el estudio se exportará la 
+
+información al módulo documental del inmueble en 
+
+Nuwwe. 
+
+**2\. En curso** 
+
+Desde el inicio del proceso, luego de haberse presionado el botón en la etapa anterior de “Iniciar proceso de estudio”, en esta etapa el sistema contará con un periodo de tiempo parametrizable en el módulo de Administración y configuración para poder recopilar la información del cliente inquilino. 
+
+○ Registro del pago del estudio de arrendamiento 
+
+■ Cuando el inquilino aspirante hace el pago del estudio, el tablero de métricas le notifica a Nuwwe para que a su vez 
+
+este sistema le notifique al sistema Smart Home de que la 
+
+propiedad está reservada y no disponible. 
+
+■ Se le notifica al asociado vía WhatsApp que el pago del 
+
+estudio ha sido realizado. 
+
+■ 
+
+**3\. Caso en estudio** 
+
+Cuando todos los documentos y pago del estudio han sido recibidos exitosamente, el caso pasará a esta sección donde también se ejecuta: 
+
+● Notificación a Elyssa App para creación del inmueble e inventario de captación. También, se notifica a Elyssa App para agendar el levantamiento del inventario de captación de acuerdo a la disponibilidad de funcionarios lo cual se agendará en el calendario  
+de Nuwwe y se replicará en el calendario de Elyssa App. Dentro del proceso del levantamiento del inventario de captación, se registran los daños que tenga el inmueble los cuales se envían al centro de reparaciones de Elyssa App para gestión de reparación. 
+
+● Notificación a Negozia y para la creación del inquilino con los datos y documentos recolectados. 
+
+● Los casos en esta sección tendrán una etiqueta adicional, “En estudio”, y “En refuerzo” las cuales provendrán de los estados en Negozia. 
+
+● 
+
+**4\. Aprobado** 
+
+Cuando el estudio del cliente en Negozia ha sido marcado como “Aprobado” el caso pasará a esta sección donde también se ejecuta: 
+
+● Notificación a Nuwwe y para la creación del inquilino con los datos recolectados. 
+
+● Una vez generada la hoja de negociación, esta se exportará al centro documental del inmueble en Nuwwe. 
+
+● Se le notifica al propietario vía WhatsApp que el estudio de arrendamiento ha sido aprobado y así coordinar la entrega del inmueble. 
+
+● Se le notifica al inquilino vía WhatsApp que el estudio ha sido aprobado y se solicita que confirme la fecha de entrega del inmueble. 
+
+● Se le notifica al asociado vía WhatsApp que el estudio ha sido aprobado. 
+
+**5\. Sin respuesta del inquilino** 
+
+Cuando el usuario presente más de 12 horas de inactividad de interacción con el sistema, la tarjeta pasará a esta fase, donde se generarán una serie de intentos para comunicarse con la persona y lograr que envíe la información necesaria.  
+● También se le notifica al aliado vía WhatsApp que el cliente no ha respondido a los intentos de comunicación. 
+
+**6\. Se requiere intervención humana** 
+
+Cuando el sistema identifique interacciones anormales con el cliente inquilino pasará la tarjeta a esta fase, para solicitar apoyo e intervención en la conversación de un humano. 
+
+De esta sección, el sistema tendrá la capacidad de evaluar qué variable no se tuvo en cuenta para que en próximas ocasiones se pueda responder de una manera más óptima. 
+
+**7\. Descartado** 
+
+Cuando un caso ha sido marcado como descartado en Negozia, o el caso lleve más tiempo del que el sistema tiene parametrizado para acompañar al cliente inquilino, la tarjeta pasará a esta sección junto con la razón por la cual se excedió el tiempo para el estudio lo cual servirá como insumo para 
+
+las métricas del dashboard y entender más a profundidad las razones de por que el caso de fue aprobado. Esto también puede pasar cuando el propietario rechace la negociación del alquiler de su inmueble. 
+
+● De acuerdo a la integración que el sistema tendrá con Nuwwe y Negozia, se retirá el estado de “Reservado” con lo cual el inmueble se puede volver a publicar en Smarthome. 
+
+**Especificaciones adicionales de esta fase:** 
+
+● En cada tarjeta de cada caso, se podrá visualizar información en tiempo real con cada uno de los estudios en curso donde se detalla: 
+
+○ Cada interacción de texto y voz que el sistema haya tenido con el cliente  
+○ Los documentos que la persona ha enviado al sistema vía WhatsApp 
+
+Sobre el pago del estudio, se proponen tres opciones de pago para los clientes aspirantes: 
+
+1\. ***AvalPay:*** Si el objetivo es continuar el recaudo en la cuenta del Banco de Occidente de la compañía, evaluamos y recomendamos esta alternativa ya que nos permite parametrizar técnicamente todos los montos y pagos sin alejarse de los procesos actuales y continuarán recibiendo el dinero de los estudios donde lo hacen hoy en dia. Además de que las personas pueden pagar en puntos físicos y en línea lo que ayuda a que el proceso sea más amigable para los clientes. 
+
+2\. ***PayU*****:** Tenemos un muy buen entendimiento y conocimiento de esta plataforma, la cual recomendarías implementar si no existiese la opción de AvalPay. 
+
+3\. ***Palomma*****:** Revisando la documentación que ellos tienen disponible en su página web vemos que sus parámetros están creados para recaudos de arriendos, pero no nos queda clara la posibilidad de recaudo de pequeños montos. 
+
+Recomendación: **Usar el recaudo disponible por AvalPay para continuar recibiendo el dinero en la cuenta del Banco de Occidente.** 
+
+3.2 MÓDULO: Negociación y contratación 
+
+La vista de este módulo se compone de una estructura kanban donde se podrán ver las tarjetas de cada caso con los diferentes estados que incluyen los procesos contractuales con inquilino y propietario, los cuales son: 
+
+**1\. Para firma de contrato de administración** 
+
+Cuando la hoja de negociación esté lista y con las aprobaciones de todas las partes, le informará al área encargada que se tiene toda la información para generar el contrato de administración de este inmueble y arrendamiento en específico.  
+**2\. Para firma de contrato de arrendamiento** 
+
+Una vez el caso ya tiene el contrato de administración firmado por las partes le informará al área encargada que se tiene toda la información para generar el contrato de arrendamiento. 
+
+**3\. Negocios caidos** 
+
+Durante el proceso de diligenciamiento de la hoja de negociación y firma de contratos cabe la posibilidad de que el las partes indiquen que no acepta las condiciones de la contratación del servicio y por 
+
+ende, el caso pasaría a esta sección donde se indicarán las razones de la negación. 
+
+3.3 MÓDULO: Gestión de entrega 
+
+La vista de este módulo se compone de una estructura kanban donde se podrán ver las tarjetas de cada caso con los diferentes estados de: 
+
+**1\. Colocación agendada** 
+
+Una vez se realice y firma el contrato de administración, 
+
+arrendamiento e inventario de captación en Elyssa App, se procede a agendar el inventario de colocación en el calendario de Nuwwe según la disponibilidad del funcionario asignado, lo cual también se verá reflejado en el calendario de Elyssa App para accesibilidad de los usuarios. 
+
+**2\. Colocación completada exitosamente**  
+Una vez se firma el inventario de colocación se entiende que se le entregó el inmueble al inquilino y se da por terminado el proceso de colocación. 
+
+**3\. Colocación completada con retrasos** 
+
+Si se completa el proceso de colocación fuera de los parámetros y tiempos establecidos la tarjeta se ubica en la columna “Colocación completada con retrasos” 
+
+**4\. Negociaciones caídas** 
+
+Si el contrato de arrendamiento no se firma la tarjeta se pasa a esta sección junto con las razones de lo ocurrido. 
+
+3.4 MÓDULO: Dashboard analítico 
+
+Este dashboard busca brindar todos los datos relacionados a los tiempos de operación y así poder tener mejores resultados operativos y entender los diferentes puntos de dolor y posibles mejoras organizacionales. 
+
+Funcionalidades: 
+
+3.4.1 KPIs Principales 
+
+Tarjetas métricas con: 
+
+● Tiempo promedio total por proceso 
+
+● Tiempo promedio por etapa 
+
+● % de procesos dentro de meta 
+
+● Tasa de reprogramación  
+● % de procesos caídos 
+
+3.4.2 Visualizaciones de Tiempos 
+
+Proceso de Colocación: 
+
+● Tiempo Pago → Radicación 
+
+● Tiempo Radicación → Pre-inventario 
+
+● Tiempo Pre-inventario → Aprobación 
+
+● Tiempo Aprobación → Entrega (meta: 6 días) 
+
+Proceso de Inventarios: 
+
+● Tiempo Programación → Inicio 
+
+● Tiempo Inicio → Finalización 
+
+● Tiempo Finalización → Cierre 
+
+3.4.3 Gráficos y Análisis 
+
+● Barras horizontales: Tiempos promedio por transacción 
+
+● Líneas temporales: Evolución mensual de tiempos 
+
+● Columnas comparativas: Análisis por región (Manizales, Pereira, Armenia) ● Tablas resumen: Consolidados por agente/departamento ● Heatmaps: Identificación de cuellos de botella 
+
+3.4.4 Value Stream Mapping (VSM) Interactivo 
+
+● Visualización de flujo completo de procesos 
+
+● Tiempos reales vs. metas por etapa 
+
+● Identificación visual de cuellos de botella 
+
+● Drill-down a casos específicos 
+
+● Análisis de causas de retrasos 
+
+3.4.5 Filtros Dinámicos 
+
+● Rango de fechas (día/semana/mes/trimestre/año) 
+
+● Por departamento (Manizales/Pereira/Armenia) 
+
+● Por agente/responsable 
+
+● Por tipo de inventario  
+● Por tipo de inmueble 
+
+● Por estado del proceso 
+
+3.4.6 Reportes y Exportación 
+
+● Generación de reportes PDF 
+
+● Exportación Excel de datos 
+
+● Reportes programados automáticos 
+
+● Envío por email de métricas 
+
+3.5 MÓDULO: Administración y Configuración 
+
+Funcionalidades: 
+
+3.5.1 Gestión de Usuarios 
+
+● Roles y permisos por módulo 
+
+● Autenticación segura (OAuth 2.0 / JWT) 
+
+● Gestión de agentes y equipos 
+
+● Asignación de departamentos 
+
+3.5.2 Configuración de Metas 
+
+● Definición de tiempos meta por proceso 
+
+● Configuración de alertas y umbrales 
+
+● Reglas de notificación 
+
+3.5.3 Catálogos 
+
+● Tipos de retrasos (mantenimiento del catálogo) 
+
+● Tipos de inventarios 
+
+● Departamentos y regiones 
+
+● Causas de cancelación 
+
+3.5.4 Configuración de hoja de negociación 
+
+● Propietario 
+
+○ Configuración de listado de información a solicitar al propietario ○ Flujos de chat  
+○ Periodicidad de contactos 
+
+● Inquilino 
+
+○ Configuración de listado de información a solicitar al inquilino ○ Flujos de chat 
+
+○ Periodicidad de contactos
+
+[image1]: <data:image/png;base64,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>

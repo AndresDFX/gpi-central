@@ -1,0 +1,16 @@
+arrendamiento-mfe/
+./*/node_modules
+
+# Python virtual envs
+gpi-central/backend/venv/
+gpi-central/backend/.venv/
+
+# Node modules
+**/node_modules/
+
+# bun lock
+bun.lock
+
+# Build outputs
+dist/
+build/

@@ -1,0 +1,52 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    environment:
+      - PYTHONPATH=/app
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/gpidb
+      - NUWEE_TOKEN=${NUWEE_TOKEN:-}
+      - NUWEE_IDENTIFIER=${NUWEE_IDENTIFIER:-}
+      - NUWEE_BASE_URL=${NUWEE_BASE_URL:-https://api.nuwwe.com/api}
+    networks:
+      - gpi-network
+
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: gpidb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - gpi-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: ./estudio-mfe/Dockerfile
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - VITE_STUDY_API_URL=http://backend:8000/api/studies
+    depends_on:
+      - backend
+    networks:
+      - gpi-network
+
+networks:
+  gpi-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
